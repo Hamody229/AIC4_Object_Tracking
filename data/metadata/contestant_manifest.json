@@ -1,0 +1,9 @@
+{
+  "public_lb": {
+    "test_seq_001": {
+      "video_path": "videos/test.mp4",
+      "annotation_path": "metadata/test_bbox.txt",
+      "n_frames": 300
+    }
+  }
+}

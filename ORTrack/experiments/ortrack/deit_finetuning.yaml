@@ -1,0 +1,77 @@
+
+MODEL:
+  PRETRAIN_FILE: "/content/ORTrack/pretrained_models/ORTrack_ep0300.pth.tar"
+  IS_DISTILL: False
+  EXTRA_MERGER: False
+  RETURN_INTER: False
+  BACKBONE:
+    TYPE: "deit_tiny_patch16_224"
+    STRIDE: 16
+    MID_PE: False
+    SEP_SEG: False
+    CAT_MODE: "direct"
+    MERGE_LAYER: 0
+    ADD_CLS_TOKEN: False
+    CLS_TOKEN_USE_MODE: "ignore"
+    CE_LOC: []
+    CE_KEEP_RATIO: []
+    CE_TEMPLATE_RANGE: "ALL"
+  HEAD:
+    TYPE: "CENTER"
+    NUM_CHANNELS: 256
+
+TRAIN:
+  LR: 0.0002                # was 0.00002, too conservative for domain shift
+  WEIGHT_DECAY: 0.0001
+  EPOCH: 60
+  LR_DROP_EPOCH: 48          # drop at 80% of training
+  BATCH_SIZE: 128            # keep your original, fine with AMP + tiny backbone
+  NUM_WORKER: 8
+  OPTIMIZER: "ADAMW"
+  BACKBONE_MULTIPLIER: 0.1   # backbone LR = 1e-5, keeps pretrained features stable
+  GIOU_WEIGHT: 3.0
+  L1_WEIGHT: 7.0
+  FREEZE_LAYERS: []
+  PRINT_INTERVAL: 25
+  VAL_EPOCH_INTERVAL: 2
+  GRAD_CLIP_NORM: 0.1
+  AMP: True
+  CE_START_EPOCH: 999        # CE disabled, keep as is
+  CE_WARM_EPOCH: 999
+  DROP_PATH_RATE: 0.1        # restore regularization, was 0.0
+  SCHEDULER:
+    TYPE: "step"
+    DECAY_RATE: 0.1
+
+DATA:
+  SAMPLER_MODE: "causal"   # more pair diversity from your 255 sequences
+  MEAN: [0.485, 0.456, 0.406]
+  STD: [0.229, 0.224, 0.225]
+  MAX_SAMPLE_INTERVAL: 150   # was 50, UAV seqs are long, allow harder pairs
+  TEMPLATE:
+    SIZE: 128
+    FACTOR: 2.0
+    NUMBER: 1
+    CENTER_JITTER: 0
+    SCALE_JITTER: 0
+  SEARCH:
+    SIZE: 256
+    FACTOR: 4.0              # CRITICAL fix, was 5.5 — must match pretraining
+    NUMBER: 1
+    CENTER_JITTER: 3.0       # was 4.5, too aggressive for small UAV objects
+    SCALE_JITTER: 0.25       # was 0.5
+  TRAIN:
+    DATASETS_NAME: ["AIC4_train"]
+    DATASETS_RATIO: [1.0]
+    SAMPLE_PER_EPOCH: 60000  # was 50000, more coverage per epoch
+  VAL:
+    DATASETS_NAME: ["AIC4_val"]
+    DATASETS_RATIO: [1.0]
+    SAMPLE_PER_EPOCH: 6000
+
+TEST:
+  TEMPLATE_FACTOR: 2.0
+  TEMPLATE_SIZE: 128
+  SEARCH_FACTOR: 4.0         # must match training factor
+  SEARCH_SIZE: 256
+  EPOCH: 60

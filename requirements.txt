@@ -1,0 +1,15 @@
+timm==0.9.12
+einops
+thop
+scipy
+numpy
+pandas
+opencv-python-headless
+albumentations
+lmdb
+jpeg4py
+easydict
+pyyaml
+tqdm
+shapely
+sympy==1.12
